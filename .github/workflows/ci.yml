@@ -48,6 +48,7 @@ jobs:
             tests/test_data_pipeline.py \
             tests/test_latency_regression.py \
             tests/test_robustness_regression.py \
+            tests/test_time_order.py \
             tests/test_app_smoke.py \
             tests/test_api.py \
             -v --tb=short

@@ -3,6 +3,8 @@
 **Session:** 6 of 7
 **Researcher:** Anthony Rodrigues
 
+> **Correction, December 2026.** The time windows in this run came out 1,000 times too long, so every number here describes a weaker model. It scored 0.9431 AUPRC, not the 0.9824 of Phase 3. The 24 hour counts of 812 and 1,531 payments are wrong for the same reason. Three months of simulated data also cannot show that the model is safe without retraining.
+
 ## Objective
 Phase 5 established global SHAP importance (amt_cat_zscore #1, vel_amt_24h #2) and proved IsoForest adds nothing to CatBoost. Today we go deeper: feature interactions, fraud subtypes, LIME vs SHAP, temporal stability, counterfactual analysis, and domain validation.
 
@@ -29,7 +31,7 @@ Phase 5 established global SHAP importance (amt_cat_zscore #1, vel_amt_24h #2) a
 **Method:** TreeSHAP interaction values on 500 stratified test samples (250 fraud + 250 legit). Computed full 39x39 interaction matrix.
 **Result:**
 
-| Rank | Feature 1 | Feature 2 | Mean |Interaction| |
+| Rank | Feature 1 | Feature 2 | Mean \|Interaction\| |
 |------|-----------|-----------|---------------------|
 | 1 | amt_cat_zscore | cat_fraud_rate | 0.4221 |
 | 2 | log_amt | amt_cat_zscore | 0.4122 |
@@ -44,7 +46,7 @@ Phase 5 established global SHAP importance (amt_cat_zscore #1, vel_amt_24h #2) a
 **Method:** Segmented fraud by amount (high/low quartile), time (night/day), and merchant familiarity (new/repeat). Computed per-subtype SHAP profiles.
 **Result:**
 
-| Subtype | Size | #1 Feature | |SHAP| | #2 Feature | |SHAP| |
+| Subtype | Size | #1 Feature | \|SHAP\| | #2 Feature | \|SHAP\| |
 |---------|------|-----------|-------|-----------|-------|
 | high_amount | 286 (25%) | amt_cat_zscore | 4.79 | amt | 2.65 |
 | low_amount | 287 (25%) | amt_cat_zscore | 2.79 | amt | 1.41 |

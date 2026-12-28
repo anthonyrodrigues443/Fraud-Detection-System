@@ -3,6 +3,8 @@
 **Session:** 7 of 7
 **Researcher:** Mark Rodrigues
 
+> **Correction, December 2026 (Anthony).** The GitHub Actions workflow in this report had a config error, so none of these tests ran in CI in May 2026. They ran on our own machines.
+
 ## Objective
 
 Phase 7 closes the project. Anthony's PR (merged earlier today) shipped:

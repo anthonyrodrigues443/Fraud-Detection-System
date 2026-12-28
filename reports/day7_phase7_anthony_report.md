@@ -16,7 +16,7 @@ Mark's Phase 6 delivered 14 tests across two files:
 
 I added two new test files covering the gaps:
 
-**`test_train_production.py` (17 tests):**
+**`test_train_production.py` (21 tests):**
 - 7 parametrized artifact-existence checks (cb.cbm, xgb.json, lgb.txt, freq_encoders.json, feature_cols.json, threshold.json, production_metrics.json)
 - Model card existence + required section coverage (6 sections checked)
 - Feature column canonical order match (CLEAN_STACK_53)
@@ -100,14 +100,14 @@ Created `results/EXPERIMENT_LOG.md` with:
 | CatBoost | 0.9781 | 0.9997 | 0.880 | $2,088 |
 
 ## Code Changes
-- **Created:** `tests/test_train_production.py` (17 tests)
+- **Created:** `tests/test_train_production.py` (21 tests)
 - **Created:** `tests/test_inference_e2e.py` (11 tests)
 - **Created:** `results/EXPERIMENT_LOG.md` (consolidated experiment log)
 - **Modified:** `README.md` (Phase 4 + Phase 7 summaries, architecture diagram, Quick Start, project structure, limitations, references)
 
 ## Project Summary
 
-7 phases, 7 days, 50+ experiments across 6 model families and 3 ensemble strategies:
+7 phases, 7 days, 31 logged experiments:
 - **AUPRC champion (single):** CatBoost + 39 features = 0.9824
 - **Production champion (ensemble):** mean(CB+XGB+LGB) on 53 features = 0.9840, min cost $1,705
 - **vs frontier LLM:** F1=1.000 vs Claude Opus 0.864 (242,000× faster, 45,000× cheaper)

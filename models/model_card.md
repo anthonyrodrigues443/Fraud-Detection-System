@@ -44,7 +44,7 @@ This is the architecture that won the Phase-5 ensemble bake-off — it beat ever
   - 4 merchant-side velocity (Mark — Phase 3)
   - 4 multiplicative interactions (Mark — Phase 3)
   - 3 frequency-encoded high-cardinality columns (`merchant`, `state`, `city`)
-  - 6 remaining Mark stat features (count / ratio / time-since-last-merchant)
+  - 3 card-and-merchant features (Mark, Phase 3): visit count, amount ratio, time since the last visit
 
 Frequency encoders are fit ONLY on the training slice; unseen values at inference time map to count = 0. No target leakage; encoders are saved as JSON in `models/freq_encoders.json`.
 
@@ -68,13 +68,13 @@ All three trained on the full 838,860-row temporal-train slice (no fit/cal carvi
 | LightGBM | 0.9787 | 0.9994 | 0.941 | 0.001 | $2,948 |
 | **Ensemble (avg)** | **0.9840** | **0.9998** | **0.946** | **0.112** | **$1,705** |
 
-Cost model used in optimisation: FN cost = transaction `amt`; FP cost = $1.50 (analyst review time, source: Albahnsen et al. 2016).
+Cost model used in optimisation: FN cost = transaction `amt`; FP cost = $1.50 (analyst review time, source: Correa Bahnsen et al. 2016).
 
 ## Performance vs frontier LLMs (Phase 5 head-to-head, n = 50 stratified)
 
 | Model | F1 | Latency / row | $ / 1k preds |
 |---|---:|---:|---:|
-| **Ensemble specialist** | **1.000** | **0.1 ms** | **$0.0001** |
+| **CatBoost (53 features)** | **1.000** | **0.1 ms (estimate)** | **$0.0001** |
 | Claude Opus 4.6 (zero-shot) | 0.864 | 24,225 ms | $4.50 |
 | Claude Haiku 4.5 (zero-shot) | 0.485 | 12,906 ms | $0.30 |
 | GPT-5.4 (codex) | usage-limited | — | — |
@@ -83,7 +83,7 @@ The specialist beats the frontier on *every* measurable axis (accuracy, latency,
 
 ## Limitations
 
-1. **Dataset is simulated.** Sparkov is Markov-chain-generated; geographic / impossible-travel signals are not realistic. Geographic features account for only 0.3 % of SHAP importance on this dataset (Phase 5).
+1. **Dataset is simulated.** The Sparkov simulator puts every shop at a random spot near the cardholder's home, so geographic / impossible-travel signals are not realistic. Geographic features got only 0.6 % of the SHAP share in Phase 5 and 0.3 % of CatBoost's importance in Phase 3.
 2. **Model is saturated.** Phase-4 hyperparameter tuning produced ΔAUPRC = -0.0005 (Optuna 30 trials, random-search 30 trials). Default boosters are at the dataset's information ceiling. Don't expect more gains from tuning.
 3. **Calibration trade-off.** Uncalibrated CatBoost is mildly over-confident at low scores. Phase-5 isotonic / Platt calibration improved Brier by 35 % and ECE by 89 %, but *increased* expected dollar-loss by ~$80. We deliberately ship the ensemble *uncalibrated* and recommend the cost-optimal threshold for production (see `models/threshold.json`). If posterior interpretability at thr=0.5 is required, apply Platt scaling (`scikit-learn CalibratedClassifierCV(method='sigmoid')`) on top of the ensemble probabilities.
 4. **Frequency-encoder leakage risk.** Encoders are fit on train only, but a fresh deployment must re-fit on the most-recent training window — `freq_merchant` / `freq_city` distributions drift over time as new merchants emerge.
@@ -92,7 +92,7 @@ The specialist beats the frontier on *every* measurable axis (accuracy, latency,
 ## Ethical considerations
 
 - **False-negative cost is amount-weighted.** The cost-optimal threshold (0.112) is biased toward catching large frauds at the expense of more analyst-review work on small ones. Operators in different regulatory environments (e.g., consumer-protection regimes that mandate refunds regardless of size) should re-tune the FP/FN cost ratio before deploying.
-- **Demographic features included.** `gender` and `age` are part of the 53-feature stack. Phase-5 SHAP analysis showed they contribute < 1 % of total importance — they're not load-bearing — but a regulated deployment should explicitly drop them and confirm via group-level ablation that AUPRC does not move.
+- **Demographic features included.** `gender` and `age` are part of the 53-feature stack. In Phase 3, `age` had 3.4 % of CatBoost's importance and `gender` was outside the top 20. A regulated deployment should explicitly drop them and confirm via group-level ablation that AUPRC does not move.
 - **Synthetic dataset bias.** The Sparkov simulator over-represents misc_net and shopping_pos categories among fraud cases. A model trained here will under-flag fraud in under-represented categories on real data.
 
 ## Reproducibility

@@ -23,17 +23,17 @@ Phase 4 confirmed tuning is counterproductive on this saturated model. Phase 5 a
 
 ### Experiment 5.1: SHAP Explainability
 **Hypothesis:** Velocity and amount deviation features dominate SHAP importance.
-**Result:** Top feature: amt_cat_zscore (|SHAP|=2.86), followed by vel_amt_24h (2.79). Baseline features (33% of SHAP importance) still carry significant weight — amt, is_night, category_encoded are top-5. The model uses category-level amount deviation as its primary fraud signal.
+**Result:** Top feature: amt_cat_zscore (|SHAP|=2.86), followed by vel_amt_24h (2.79). Baseline features (33% of SHAP importance) still carry significant weight — amt, is_night and log_amt are in the top 5. The model uses category-level amount deviation as its primary fraud signal.
 
 **Group-level SHAP:**
 | Group | SHAP Share |
 |-------|-----------|
 | Baseline | 33.0% |
-| Velocity | 30.7% |
-| Amount Dev | 24.8% |
-| Temporal | 5.7% |
-| Category Risk | 5.5% |
-| Geographic | 0.3% |
+| Velocity | 32.0% |
+| Amount Dev | 23.0% |
+| Category Risk | 5.9% |
+| Temporal | 5.5% |
+| Geographic | 0.6% |
 
 ### Experiment 5.2: Isolation Forest
 **Hypothesis:** IsoForest catches structurally anomalous fraud that CatBoost misses.
@@ -41,7 +41,7 @@ Phase 4 confirmed tuning is counterproductive on this saturated model. Phase 5 a
 
 ### Experiment 5.3: Per-Category Thresholds
 **Hypothesis:** Categories have different fraud patterns; per-category thresholds reduce FPs.
-**Result:** Optimal thresholds vary from 0.11 (entertainment) to 0.66 (misc_net). Per-category thresholds improved F1 and reduced cost vs flat threshold at 0.5.
+**Result:** Optimal thresholds vary from 0.11 (entertainment) to 0.78 (food_dining). Against a flat 0.5, per-category thresholds cut cost by 7% ($39,340 to $36,570) but lowered F1 from 0.9501 to 0.9433.
 
 ### Experiment 5.4: Single-Feature Ablation
 **Hypothesis:** Removing the top SHAP feature (amt_cat_zscore) causes the largest AUPRC drop.
@@ -53,9 +53,9 @@ Phase 4 confirmed tuning is counterproductive on this saturated model. Phase 5 a
 
 2. **Isolation Forest is 2.9× worse than CatBoost and adds zero signal to a hybrid blend.** With labeled fraud data, supervised learning dominates completely. The hypothesis that unsupervised methods catch "different" fraud is wrong here — CatBoost already captures the anomaly signal through velocity and deviation features.
 
-3. **Per-category thresholds reveal massive threshold variation (0.11-0.66).** Entertainment transactions need a very low threshold (0.11) while misc_net needs 0.66 — the "right" threshold depends entirely on the merchant category.
+3. **Per-category thresholds vary a lot (0.11 to 0.78).** Entertainment transactions need a very low threshold (0.11) while food_dining needs 0.78, so the "right" threshold depends on the merchant category.
 
-4. **Geographic features (impossible_travel, dist_centroid) contribute only 0.3% of SHAP importance.** Despite being a real fraud signal in production systems, this dataset doesn't model geographic fraud patterns realistically enough for them to be useful.
+4. **Geographic features (impossible_travel, dist_centroid) contribute only 0.6% of SHAP importance.** Despite being a real fraud signal in production systems, this dataset doesn't model geographic fraud patterns realistically enough for them to be useful.
 
 ## Next Steps
 - Phase 6: Production pipeline + Streamlit UI
